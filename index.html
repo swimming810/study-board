@@ -1,12 +1,672 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>课间 · 学习任务看板</title><link rel="stylesheet" href="style.css"></head>
-<body>
-<main>
-<header><div><span class="eyebrow">STUDY BOARD / 课程项目</span><h1>把计划，变成进度。</h1><p>记录学习任务，让每一次完成都看得见。</p></div><div id="today"></div></header>
-<section class="stats" aria-label="任务统计"><article><span>全部任务</span><strong id="total">0</strong></article><article><span>已完成</span><strong id="done">0</strong></article><article><span>完成率</span><strong id="rate">0%</strong></article></section>
-<section class="panel"><h2>添加一个小目标</h2><form id="task-form"><label class="title-label">任务名称<input id="title" required maxlength="100" placeholder="例如：完成数据挖掘实验报告"></label><label>截止日期<input id="due" type="date" required></label><label>优先级<select id="priority"><option value="medium">普通</option><option value="high">重要</option><option value="low">稍后</option></select></label><button type="submit">＋ 添加任务</button></form><p id="message" role="status"></p></section>
-<section class="panel"><div class="list-header"><h2>我的任务</h2><input id="search" type="search" aria-label="搜索任务" placeholder="搜索任务…"></div><nav aria-label="筛选任务"><button class="filter active" data-filter="all" aria-pressed="true">全部</button><button class="filter" data-filter="pending" aria-pressed="false">待完成</button><button class="filter" data-filter="completed" aria-pressed="false">已完成</button></nav><ul id="tasks"></ul><div id="empty">暂时没有任务，给今天添加一个小目标吧。</div></section>
-<footer>课间 Study Board · 数据仅保存在当前浏览器 · 使用 AI 辅助开发</footer>
-</main><script src="app.js"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>课间 · 学习任务看板</title>
+    <meta
+      name="description"
+      content="课间是一个简洁、专注、本地优先的学习任务看板：按科目整理任务、查看每周概览、跟踪完成进度，并支持离线使用与数据备份。"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f4f0e7" id="theme-color-meta" />
+    <meta name="application-name" content="课间" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="课间" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <script src="js/theme-init.js"></script>
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/app.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </symbol>
+      <symbol id="icon-sliders" viewBox="0 0 24 24">
+        <path d="M4 6h5M13 6h7M4 12h9M17 12h3M4 18h3M11 18h9" />
+        <circle cx="11" cy="6" r="2" />
+        <circle cx="15" cy="12" r="2" />
+        <circle cx="9" cy="18" r="2" />
+      </symbol>
+      <symbol id="icon-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path
+          d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"
+        />
+      </symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24">
+        <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z" />
+      </symbol>
+      <symbol id="icon-monitor" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="12" rx="2" />
+        <path d="M8 20h8M12 16v4" />
+      </symbol>
+      <symbol id="icon-database" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="5" rx="8" ry="3" />
+        <path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" />
+      </symbol>
+      <symbol id="icon-calendar" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="16" rx="3" />
+        <path d="M16 3v4M8 3v4M3 10h18" />
+      </symbol>
+      <symbol id="icon-edit" viewBox="0 0 24 24">
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+      </symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+      </symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24">
+        <path d="M12 3v12M7 10l5 5 5-5M4 21h16" />
+      </symbol>
+      <symbol id="icon-upload" viewBox="0 0 24 24">
+        <path d="M12 21V9M7 14l5-5 5 5M4 3h16" />
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></symbol>
+      <symbol id="icon-alert" viewBox="0 0 24 24">
+        <path d="M12 3 2.5 20h19L12 3Z" />
+        <path d="M12 9v5M12 17h.01" />
+      </symbol>
+      <symbol id="icon-leaf" viewBox="0 0 24 24">
+        <path d="M20 4c-8 0-13 4-13 10 0 3 2 5 5 5 6 0 8-7 8-15Z" />
+        <path d="M4 20c2-6 6-9 11-11" />
+      </symbol>
+      <symbol id="icon-lock" viewBox="0 0 24 24">
+        <rect x="4" y="10" width="16" height="11" rx="3" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+      </symbol>
+      <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+      <symbol id="icon-sparkles" viewBox="0 0 24 24">
+        <path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6Z" />
+        <path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z" />
+      </symbol>
+      <symbol id="icon-book-open" viewBox="0 0 24 24">
+        <path
+          d="M12 6c-2.5-2-5.5-2.5-8-1.5V20c2.5-1 5.5-.5 8 1.5 2.5-2 5.5-2.5 8-1.5V4.5c-2.5-1-5.5-.5-8 1.5Z"
+        />
+        <path d="M12 6v15.5" />
+      </symbol>
+    </svg>
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="#main" aria-label="课间，回到主要内容">
+          <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+            <rect width="48" height="48" rx="14" fill="#1f4d3a" />
+            <path
+              d="M23.5 16.5c-3.2-2.3-7-2.8-10.3-1.6v18.4c3.4-1.2 7.1-.7 10.3 1.6V16.5Z"
+              fill="#f7f1e3"
+            />
+            <path
+              d="M24.5 16.5c3.2-2.3 7-2.8 10.3-1.6v18.4c-3.4-1.2-7.1-.7-10.3 1.6V16.5Z"
+              fill="#e7dcc7"
+            />
+            <path d="M24 17v18" stroke="#b7a88e" stroke-width="1.4" />
+            <path
+              d="m28.6 26.7 2.5 2.5 4.2-5.2"
+              fill="none"
+              stroke="#c86b3c"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path d="M36 8.5c-3.6 1-5.9 3.2-6.6 6.8 4 0 6.4-2.3 6.6-6.8Z" fill="#d98b5b" />
+          </svg>
+          <span class="brand__text">
+            <span class="brand__name">课间</span>
+            <span class="brand__sub">STUDY BOARD</span>
+          </span>
+        </a>
+
+        <p class="header-date" id="header-date" aria-hidden="true"></p>
+
+        <div class="header-actions">
+          <button class="header-button" id="theme-toggle" type="button" aria-label="切换主题">
+            <svg class="icon" aria-hidden="true">
+              <use id="theme-icon-use" href="#icon-sun"></use>
+            </svg>
+            <span class="header-button__label" id="theme-label">浅色</span>
+          </button>
+          <button
+            class="header-button"
+            id="open-data"
+            type="button"
+            aria-label="打开数据与偏好设置"
+            aria-haspopup="dialog"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#icon-database"></use></svg>
+            <span class="header-button__label">数据</span>
+          </button>
+          <button
+            class="button button--primary header-new"
+            id="new-task"
+            type="button"
+            title="新建任务 (N)"
+            aria-label="新建任务"
+            aria-haspopup="dialog"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+            <span>新建任务</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="page" tabindex="-1">
+      <div class="notice" id="app-notice" role="status" hidden>
+        <svg class="icon notice__icon" aria-hidden="true"><use href="#icon-alert"></use></svg>
+        <p class="notice__text" id="app-notice-text"></p>
+        <button class="icon-button notice__close" id="notice-close" type="button" aria-label="关闭提示">
+          <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+        </button>
+      </div>
+
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero__copy">
+          <p class="eyebrow">
+            <span class="eyebrow__line" aria-hidden="true"></span>
+            STUDY BOARD / 学习看板
+          </p>
+          <h1 id="page-title">把今天的重点，<em>一件件完成。</em></h1>
+          <p class="hero__lead">
+            记录任务、安排日期，把每一次学习承诺放进清晰的计划里。
+          </p>
+          <div class="hero__summary" role="group" aria-label="快速筛选任务">
+            <button class="summary-pill summary-pill--danger" type="button" data-quick-filter="overdue">
+              <svg class="icon" aria-hidden="true"><use href="#icon-alert"></use></svg>
+              <span>已逾期</span>
+              <strong id="hero-overdue">0</strong>
+            </button>
+            <button class="summary-pill summary-pill--warning" type="button" data-quick-filter="today">
+              <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+              <span>今日到期</span>
+              <strong id="hero-today">0</strong>
+            </button>
+            <span class="hero__summary-note">点击即可筛选</span>
+          </div>
+        </div>
+
+        <aside class="week-card" aria-label="本周学习概览">
+          <header class="week-card__head">
+            <div class="week-card__heading">
+              <p class="eyebrow">THIS WEEK</p>
+              <h2 id="week-range">本周</h2>
+            </div>
+            <div class="week-card__progress">
+              <div class="progress-ring" id="progress-ring" role="img" aria-label="总体完成率 0%">
+                <span id="hero-rate">0%</span>
+              </div>
+              <div class="week-card__progress-copy">
+                <span class="week-card__progress-label">完成率</span>
+                <p class="week-card__progress-note" id="hero-progress-summary">还没有任务</p>
+              </div>
+            </div>
+          </header>
+          <div class="week-days" id="week-days" role="group" aria-label="选择本周日期"></div>
+          <footer class="week-card__footer">
+            <div class="week-stat"><span>全部</span><strong id="stat-total">0</strong></div>
+            <div class="week-stat"><span>待完成</span><strong id="stat-pending">0</strong></div>
+            <div class="week-stat"><span>已完成</span><strong id="stat-completed">0</strong></div>
+            <div class="week-stat"><span>已逾期</span><strong id="stat-overdue">0</strong></div>
+          </footer>
+        </aside>
+      </section>
+
+      <section class="workspace">
+        <section class="board panel" aria-labelledby="board-title">
+          <header class="board__head">
+            <div class="board__title-wrap">
+              <p class="eyebrow">YOUR TASKS</p>
+              <h2 id="board-title">我的任务</h2>
+              <p class="board__summary" id="result-summary" aria-live="polite" aria-atomic="true"></p>
+            </div>
+            <label class="search" for="search">
+              <svg class="icon search__icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+              <span class="sr-only">搜索任务、备注或科目</span>
+              <input
+                id="search"
+                type="search"
+                placeholder="搜索任务、备注或科目…"
+                autocomplete="off"
+                spellcheck="false"
+                enterkeyhint="search"
+              />
+              <button class="search__clear" id="clear-search" type="button" aria-label="清除搜索" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+              </button>
+            </label>
+          </header>
+
+          <div class="board__filters">
+            <div class="tabs" role="group" aria-label="按完成状态筛选">
+              <button class="tab" type="button" data-status="all" aria-pressed="true">
+                全部<span class="tab__count" id="count-all">0</span>
+              </button>
+              <button class="tab" type="button" data-status="pending" aria-pressed="false">
+                进行中<span class="tab__count" id="count-pending">0</span>
+              </button>
+              <button class="tab" type="button" data-status="completed" aria-pressed="false">
+                已完成<span class="tab__count" id="count-completed">0</span>
+              </button>
+            </div>
+
+            <button
+              class="filter-toggle"
+              id="filter-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="filter-fields"
+              aria-label="筛选与排序"
+              title="筛选与排序"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#icon-sliders"></use></svg>
+              <span>筛选</span>
+              <span class="filter-badge" id="filter-badge" hidden></span>
+            </button>
+
+            <div class="filter-fields" id="filter-fields">
+              <label class="select-field">
+                <span>科目</span>
+                <select id="filter-subject">
+                  <option value="all">全部科目</option>
+                </select>
+              </label>
+              <label class="select-field">
+                <span>优先级</span>
+                <select id="filter-priority">
+                  <option value="all">全部</option>
+                  <option value="high">重要</option>
+                  <option value="medium">普通</option>
+                  <option value="low">稍后</option>
+                </select>
+              </label>
+              <label class="select-field">
+                <span>截止时间</span>
+                <select id="filter-due">
+                  <option value="all">全部</option>
+                  <option value="overdue">已逾期</option>
+                  <option value="today">今天</option>
+                  <option value="next7">未来 7 天</option>
+                  <option value="none">未设置日期</option>
+                </select>
+              </label>
+              <label class="select-field">
+                <span>排序</span>
+                <select id="sort-by">
+                  <option value="due">截止日期</option>
+                  <option value="priority">优先级</option>
+                  <option value="created">最近创建</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="board__active" id="active-filters" hidden>
+            <span id="active-filter-summary">当前结果已按条件筛选</span>
+            <button class="text-button" id="reset-filters" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+              重置筛选
+            </button>
+          </div>
+
+          <ul class="task-list" id="task-list"></ul>
+
+          <div class="empty-state" id="empty-state" hidden>
+            <svg class="empty-state__art" viewBox="0 0 240 168" aria-hidden="true">
+              <ellipse class="empty-state__shadow" cx="120" cy="146" rx="82" ry="10" />
+              <rect class="empty-state__paper" x="62" y="24" width="116" height="110" rx="18" />
+              <rect class="empty-state__line" x="84" y="54" width="72" height="7" rx="3.5" />
+              <rect class="empty-state__line" x="84" y="72" width="56" height="7" rx="3.5" />
+              <rect class="empty-state__line" x="84" y="90" width="64" height="7" rx="3.5" />
+              <circle class="empty-state__sun" cx="176" cy="44" r="18" />
+              <path class="empty-state__check" d="m92 115 9 9 20-25" />
+              <path class="empty-state__leaf" d="M184 84c-18 2-30 12-32 28 17 2 30-8 32-28Z" />
+            </svg>
+            <h3 id="empty-title">还没有任务</h3>
+            <p id="empty-description">从一个小目标开始，写下你接下来想完成的事。</p>
+            <div class="empty-state__actions">
+              <button class="button button--primary" id="empty-primary" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+                <span id="empty-primary-label">新建第一个任务</span>
+              </button>
+              <button class="button button--ghost" id="empty-secondary" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg>
+                <span>载入示例任务</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="sidebar" aria-label="学习辅助信息">
+          <section class="panel side-card">
+            <header class="side-card__head">
+              <div>
+                <p class="eyebrow">UP NEXT</p>
+                <h2>即将到期</h2>
+              </div>
+              <svg class="icon side-card__decor" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+            </header>
+            <ol class="upcoming-list" id="upcoming-list"></ol>
+            <p class="upcoming-empty" id="upcoming-empty" hidden></p>
+          </section>
+
+          <section class="tip-card" aria-labelledby="daily-tip-label">
+            <div class="tip-card__top">
+              <svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+              <span id="daily-tip-label">今日专注提示</span>
+            </div>
+            <blockquote id="daily-tip">先完成最重要的一件事，再开始下一件。</blockquote>
+            <p class="tip-card__foot">一次只做一件事，专注会比较轻。</p>
+          </section>
+
+          <p class="privacy-note">
+            <svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>
+            <span>数据只保存在此浏览器，不会上传到服务器。</span>
+          </p>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <p>课间 Study Board <span aria-hidden="true">·</span> 本地优先，离线可用</p>
+        <p>
+          <span id="app-version">v3.1.0</span>
+          <span aria-hidden="true">·</span>
+          <span>把时间留给真正重要的学习</span>
+        </p>
+      </div>
+    </footer>
+
+    <noscript>
+      <div class="noscript">此看板需要启用 JavaScript 才能使用，请开启后刷新页面。</div>
+    </noscript>
+
+    <template id="task-template">
+      <li class="task">
+        <label class="task__check">
+          <input class="task__checkbox" type="checkbox" />
+          <span class="task__box" aria-hidden="true">
+            <svg class="icon"><use href="#icon-check"></use></svg>
+          </span>
+        </label>
+        <div class="task__body">
+          <div class="task__title-row">
+            <h3 class="task__title"></h3>
+            <span class="priority-chip">
+              <span class="priority-chip__dot" aria-hidden="true"></span>
+              <span class="priority-chip__label"></span>
+            </span>
+          </div>
+          <p class="task__notes" hidden></p>
+          <div class="task__meta">
+            <span class="meta-chip task__subject" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#icon-book-open"></use></svg>
+              <span class="task__subject-text"></span>
+            </span>
+            <span class="meta-chip task__due">
+              <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+              <span class="task__due-text"></span>
+            </span>
+            <span class="meta-chip task__done" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
+              <span>已完成</span>
+            </span>
+          </div>
+        </div>
+        <div class="task__actions">
+          <button class="icon-button task__action" type="button" data-action="edit">
+            <svg class="icon" aria-hidden="true"><use href="#icon-edit"></use></svg>
+          </button>
+          <button class="icon-button task__action task__action--danger" type="button" data-action="delete">
+            <svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>
+          </button>
+        </div>
+      </li>
+    </template>
+
+    <dialog class="dialog" id="task-dialog" aria-labelledby="task-dialog-title" aria-describedby="task-dialog-desc">
+      <div class="dialog__surface">
+        <header class="dialog__head">
+          <div>
+            <p class="eyebrow" id="task-dialog-eyebrow">NEW TASK</p>
+            <h2 id="task-dialog-title">新建任务</h2>
+            <p class="dialog__desc" id="task-dialog-desc">写下一个清晰、可执行的小目标。</p>
+          </div>
+          <button class="icon-button dialog__close" type="button" data-close-dialog aria-label="关闭对话框">
+            <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+          </button>
+        </header>
+
+        <form class="task-form" id="task-form" novalidate>
+          <input id="task-id" name="id" type="hidden" />
+
+          <div class="field">
+            <div class="field__label-row">
+              <label for="task-title">任务名称</label>
+              <span class="char-count" id="task-title-count">0 / 120</span>
+            </div>
+            <input
+              id="task-title"
+              name="title"
+              type="text"
+              maxlength="120"
+              autocomplete="off"
+              placeholder="例如：完成第三章课后习题"
+              aria-required="true"
+              aria-describedby="task-title-error task-title-count"
+            />
+            <p class="field__error" id="task-title-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <div class="field__label-row">
+              <label for="task-notes">备注 <span class="field__optional">选填</span></label>
+              <span class="char-count" id="task-notes-count">0 / 500</span>
+            </div>
+            <textarea
+              id="task-notes"
+              name="notes"
+              rows="3"
+              maxlength="500"
+              placeholder="补充学习范围、参考资料或下一步行动…"
+              aria-describedby="task-notes-error task-notes-count"
+            ></textarea>
+            <p class="field__error" id="task-notes-error" role="alert"></p>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="task-due">截止日期 <span class="field__optional">选填</span></label>
+              <input id="task-due" name="dueDate" type="date" aria-describedby="task-due-error" />
+              <div class="quick-dates" role="group" aria-label="快速选择截止日期">
+                <button class="quick-date" type="button" data-date-offset="0">今天</button>
+                <button class="quick-date" type="button" data-date-offset="1">明天</button>
+                <button class="quick-date" type="button" data-date-offset="7">一周后</button>
+                <button class="quick-date" type="button" data-date-clear="true">清除</button>
+              </div>
+              <p class="field__error" id="task-due-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="task-subject">科目 / 分类 <span class="field__optional">选填</span></label>
+              <input
+                id="task-subject"
+                name="subject"
+                type="text"
+                maxlength="24"
+                list="subject-suggestions"
+                autocomplete="off"
+                placeholder="例如：机器学习 / 英语 / 实验课"
+                aria-describedby="task-subject-error"
+              />
+              <datalist id="subject-suggestions"></datalist>
+              <p class="field__error" id="task-subject-error" role="alert"></p>
+            </div>
+          </div>
+
+          <fieldset class="field priority-field">
+            <legend>优先级</legend>
+            <div class="priority-options">
+              <label class="priority-option">
+                <input type="radio" name="priority" value="high" />
+                <span class="priority-option__body">
+                  <strong>重要</strong>
+                  <small>优先完成</small>
+                </span>
+              </label>
+              <label class="priority-option">
+                <input type="radio" name="priority" value="medium" checked />
+                <span class="priority-option__body">
+                  <strong>普通</strong>
+                  <small>按计划推进</small>
+                </span>
+              </label>
+              <label class="priority-option">
+                <input type="radio" name="priority" value="low" />
+                <span class="priority-option__body">
+                  <strong>稍后</strong>
+                  <small>有空再做</small>
+                </span>
+              </label>
+            </div>
+            <p class="field__error" id="task-priority-error" role="alert"></p>
+          </fieldset>
+
+          <footer class="dialog__footer">
+            <button class="button button--ghost" type="button" data-close-dialog>取消</button>
+            <button class="button button--primary" id="task-submit" type="submit">添加任务</button>
+          </footer>
+        </form>
+      </div>
+    </dialog>
+
+    <dialog class="dialog" id="data-dialog" aria-labelledby="data-dialog-title" aria-describedby="data-dialog-desc">
+      <div class="dialog__surface">
+        <header class="dialog__head">
+          <div>
+            <p class="eyebrow">SETTINGS</p>
+            <h2 id="data-dialog-title">数据与偏好</h2>
+            <p class="dialog__desc" id="data-dialog-desc">管理外观、备份与本地任务数据。</p>
+          </div>
+          <button class="icon-button dialog__close" type="button" data-close-dialog aria-label="关闭对话框">
+            <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+          </button>
+        </header>
+
+        <div class="dialog__body">
+          <section class="settings-section">
+            <h3>外观</h3>
+            <p class="settings-section__desc">选择浅色、深色，或让课间跟随系统设置。</p>
+            <div class="theme-options" role="radiogroup" aria-label="外观主题">
+              <label class="theme-option">
+                <input type="radio" name="theme" value="system" />
+                <span class="theme-option__body">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-monitor"></use></svg>
+                  <span>跟随系统</span>
+                </span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="light" />
+                <span class="theme-option__body">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-sun"></use></svg>
+                  <span>浅色</span>
+                </span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="dark" />
+                <span class="theme-option__body">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+                  <span>深色</span>
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <h3>备份与恢复</h3>
+            <p class="settings-section__desc">导出一个 JSON 备份文件，换设备或清理浏览器前先留一份底。</p>
+            <div class="button-row">
+              <button class="button button--secondary" id="export-data" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>
+                <span>导出备份</span>
+              </button>
+              <button class="button button--ghost" id="import-data" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-upload"></use></svg>
+                <span>导入备份</span>
+              </button>
+              <input id="import-file" type="file" accept=".json,application/json" hidden />
+            </div>
+            <p class="inline-status" id="import-status" role="status" hidden></p>
+          </section>
+
+          <section class="settings-section">
+            <h3>整理任务</h3>
+            <p class="settings-section__desc">清理已经完成的任务，让进行中的计划更容易被看见。</p>
+            <div class="button-row">
+              <button class="button button--ghost" id="clear-completed" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
+                <span id="clear-completed-label">清除已完成</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="settings-section settings-section--danger">
+            <h3>危险操作</h3>
+            <p class="settings-section__desc">此操作会移除当前浏览器里的全部任务，建议先导出备份。</p>
+            <button class="button button--danger-ghost" id="clear-all" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>
+              <span>清空所有任务</span>
+            </button>
+          </section>
+
+          <section class="settings-section shortcuts">
+            <h3>快捷键</h3>
+            <dl class="shortcut-list">
+              <div><dt><kbd>N</kbd></dt><dd>新建任务</dd></div>
+              <div><dt><kbd>/</kbd> <span>或</span> <kbd>Ctrl</kbd> + <kbd>K</kbd></dt><dd>搜索任务</dd></div>
+              <div><dt><kbd>Esc</kbd></dt><dd>关闭当前对话框</dd></div>
+              <div><dt><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dt><dd>在任务编辑器中保存</dd></div>
+            </dl>
+          </section>
+        </div>
+
+        <footer class="dialog__footer dialog__footer--single">
+          <button class="button button--secondary" type="button" data-close-dialog>完成</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog class="dialog dialog--confirm" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description">
+      <form class="dialog__surface" method="dialog">
+        <header class="dialog__head">
+          <div>
+            <p class="eyebrow" id="confirm-eyebrow">PLEASE CONFIRM</p>
+            <h2 id="confirm-title">确认操作</h2>
+            <p class="dialog__desc" id="confirm-description"></p>
+          </div>
+        </header>
+        <footer class="dialog__footer">
+          <button class="button button--ghost" type="submit" value="cancel">取消</button>
+          <button class="button button--danger" id="confirm-submit" type="submit" value="confirm">确认</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+    <script src="js/core.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

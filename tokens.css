@@ -1,0 +1,142 @@
+/*
+ * 课间 · 设计变量
+ * 所有颜色、圆角、阴影和字体都集中在这里，方便统一调整浅色与深色主题。
+ */
+:root {
+  color-scheme: light;
+
+  --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei",
+    system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Noto Serif SC", "Source Han Serif SC",
+    "Songti SC", "STSong", "SimSun", Georgia, serif;
+
+  --bg: #f4f0e7;
+  --bg-soft: #eee9df;
+  --bg-glow-1: rgba(205, 222, 204, 0.86);
+  --bg-glow-2: rgba(239, 209, 181, 0.58);
+  --grid-line: rgba(31, 77, 58, 0.055);
+  --header-bg: rgba(244, 240, 231, 0.86);
+
+  --surface: #fffdf8;
+  --surface-raised: #fffdf8;
+  --surface-2: #f8f4eb;
+  --surface-3: #ede7d9;
+  --surface-inverse: #1c2a22;
+
+  --ink: #1d2b23;
+  --ink-2: #4f5e55;
+  --ink-3: #5c6b61;
+  --line: #e3ddcf;
+  --line-strong: #cec7b6;
+
+  --primary: #1e4a37;
+  --primary-hover: #163b2b;
+  --primary-active: #123022;
+  --primary-contrast: #faf5e9;
+  --primary-soft: #e2ece4;
+  --primary-soft-2: #d3e2d6;
+
+  --accent: #b85f33;
+  --accent-hover: #9f4c25;
+  --accent-soft: #f4dfd1;
+  --highlight: #f3d5bd;
+
+  --danger: #a53a2a;
+  --danger-hover: #8b2d20;
+  --danger-contrast: #fffdf8;
+  --danger-soft: #f8e1da;
+  --warning: #84530f;
+  --warning-soft: #f3e7ca;
+  --success: #2c6849;
+  --success-soft: #deeee4;
+
+  --focus: #2f7a58;
+  --focus-ring: rgba(47, 122, 88, 0.22);
+
+  --shadow-xs: 0 1px 2px rgba(28, 42, 34, 0.05);
+  --shadow-sm: 0 4px 14px rgba(28, 42, 34, 0.06);
+  --shadow-md: 0 16px 38px rgba(28, 42, 34, 0.09);
+  --shadow-lg: 0 30px 76px rgba(18, 31, 24, 0.22);
+
+  --tip-glow: rgba(255, 255, 255, 0.09);
+  --dialog-backdrop: rgba(12, 22, 16, 0.5);
+  --toast-bg: #1c2a22;
+  --toast-ink: #f7f2e7;
+  --toast-action: #efbc92;
+  --toast-close: #bdcac0;
+  --toast-line: rgba(255, 255, 255, 0.13);
+  --toast-hover: rgba(255, 255, 255, 0.09);
+
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --content-width: 1240px;
+  --header-height: 74px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0e1511;
+  --bg-soft: #111a15;
+  --bg-glow-1: rgba(34, 66, 48, 0.48);
+  --bg-glow-2: rgba(88, 52, 31, 0.26);
+  --grid-line: rgba(220, 240, 225, 0.035);
+  --header-bg: rgba(14, 21, 17, 0.84);
+
+  --surface: #16211a;
+  --surface-raised: #19261e;
+  --surface-2: #1c2a21;
+  --surface-3: #24352a;
+  --surface-inverse: #e7eee8;
+
+  --ink: #eef4ef;
+  --ink-2: #b4c5b9;
+  --ink-3: #8f9f94;
+  --line: #2a3b30;
+  --line-strong: #3a5042;
+
+  --primary: #a9d8b8;
+  --primary-hover: #c1e6cd;
+  --primary-active: #d2efda;
+  --primary-contrast: #0c1711;
+  --primary-soft: #1d3226;
+  --primary-soft-2: #244031;
+
+  --accent: #e09567;
+  --accent-hover: #f0aa80;
+  --accent-soft: #3d2719;
+  --highlight: #4b2c1b;
+
+  --danger: #f08c7d;
+  --danger-hover: #ffa596;
+  --danger-contrast: #1b0d0a;
+  --danger-soft: #3a1f1a;
+  --warning: #e3b56a;
+  --warning-soft: #382e18;
+  --success: #8dd0aa;
+  --success-soft: #1d3528;
+
+  --focus: #a8dab8;
+  --focus-ring: rgba(168, 218, 184, 0.25);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.18);
+  --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.24);
+  --shadow-lg: 0 34px 80px rgba(0, 0, 0, 0.44);
+
+  --tip-glow: rgba(0, 0, 0, 0.09);
+  --dialog-backdrop: rgba(2, 8, 5, 0.7);
+  --toast-bg: #e9f0ea;
+  --toast-ink: #142018;
+  --toast-action: #8a3f1d;
+  --toast-close: #526457;
+  --toast-line: rgba(20, 32, 24, 0.13);
+  --toast-hover: rgba(20, 32, 24, 0.08);
+}
