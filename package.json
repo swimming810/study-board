@@ -1,26 +1,13 @@
 {
-  "name": "study-board",
+  "name": "study-board-flat",
   "version": "3.1.0",
   "private": true,
-  "description": "课间 · 一个本地优先、可离线使用的学习任务看板，支持科目分类、每周概览与进度统计。",
-  "license": "MIT",
-  "keywords": [
-    "study",
-    "todo",
-    "task-board",
-    "local-first",
-    "pwa"
-  ],
+  "description": "课间 · 学习任务看板（扁平源码版，所有文件位于同一目录）",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "start": "node server.mjs",
-    "dev": "node server.mjs",
-    "test": "node --test tests/core.test.cjs",
-    "test:browser": "node scripts/browser-smoke.mjs",
-    "build:standalone": "node scripts/build-standalone.mjs",
-    "check": "node scripts/check.mjs",
-    "verify": "npm run check && npm test"
+    "test": "node --test core.test.cjs"
   }
 }

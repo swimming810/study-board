@@ -8,16 +8,16 @@ const CACHE_NAME = "study-board-v3.1.0";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles/tokens.css",
-  "./styles/base.css",
-  "./styles/app.css",
-  "./js/theme-init.js",
-  "./js/core.js",
-  "./js/app.js",
+  "./tokens.css",
+  "./base.css",
+  "./app.css",
+  "./theme-init.js",
+  "./core.js",
+  "./app.js",
   "./manifest.webmanifest",
-  "./assets/favicon.svg",
-  "./assets/icon-192.png",
-  "./assets/icon-512.png",
+  "./favicon.svg",
+  "./icon-192.png",
+  "./icon-512.png",
 ];
 
 self.addEventListener("install", (event) => {

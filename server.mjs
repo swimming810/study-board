@@ -48,7 +48,7 @@ const MIME_TYPES = new Map([
 
 const SECURITY_HEADERS = {
   "Content-Security-Policy":
-    "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "default-src 'self'; img-src 'self' data:; style-src 'self' 'sha256-PAakmpoXxdS0OBlCIzcldMgC4DJfeDHlcDkK/KT/3m4=' 'sha256-HId8oPUhD1vzDA8SQAoREVB9mJkmmq0mI7m8QSVqANk=' 'sha256-sgSc16XNrufAnbu3z4HaqlE1txjrScMowON8L1rscyo='; script-src 'self' 'sha256-Le1bu8IpYx/XUV/vFJhAl/XQv8GsAzBDwO83SViDIdo=' 'sha256-c1TZTVYuw3dAUvPCwflAW53Uz1lyhYO8lihxezBToJs=' 'sha256-6uWBExJjPFN+OLu66qU9vpDOyrvGGQaGwww184WXIJ0='; connect-src 'self'; manifest-src 'self'; worker-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
   "Referrer-Policy": "no-referrer",
